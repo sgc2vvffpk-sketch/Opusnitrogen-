@@ -1,0 +1,186 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasVerifiedIdentity() {
+      return request.auth.token.email_verified == true
+        || request.auth.token.firebase.sign_in_provider == 'apple.com'
+        || request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && hasVerifiedIdentity();
+    }
+
+    function isValidProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'fullName', 'nickname', 'email',
+          'effort', 'tier', 'mode', 'web', 'learn', 'learned',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'fullName', 'nickname', 'email', 'photoUrl',
+          'instructions', 'brain', 'effort', 'tier', 'mode',
+          'web', 'learn', 'learned', 'curChatId', 'curProjectId',
+          'birthday', 'holdActive', 'holdStartedAtMs', 'holdUntilMs', 'holdReason',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100
+        && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 60
+        && data.email is string && data.email.size() <= 180
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 250000))
+        && (!('instructions' in data) || (data.instructions is string && data.instructions.size() <= 4000))
+        && (!('brain' in data) || (data.brain is string && data.brain.size() <= 8000))
+        && data.effort is string && data.effort in ['low', 'medium', 'high', 'max']
+        && data.tier is int && data.tier >= 0 && data.tier <= 5
+        && data.mode is string && data.mode in ['auto', 'build', 'code', 'write', 'review', 'image', 'video']
+        && data.web is bool
+        && data.learn is bool
+        && data.learned is list && data.learned.size() <= 40
+        && (data.learned.size() == 0 || (data.learned[0] is string && data.learned[0].size() <= 300))
+        && (!('curChatId' in data) || (data.curChatId is string && data.curChatId.size() <= 128))
+        && (!('curProjectId' in data) || (data.curProjectId is string && data.curProjectId.size() <= 128))
+        && (!('birthday' in data) || (data.birthday is string && data.birthday.size() <= 20 && data.birthday.matches('^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+        && (!('holdActive' in data) || data.holdActive is bool)
+        && (!('holdStartedAtMs' in data) || (data.holdStartedAtMs is int || data.holdStartedAtMs is float))
+        && (!('holdUntilMs' in data) || (data.holdUntilMs is int || data.holdUntilMs is float))
+        && (!('holdReason' in data) || (data.holdReason is string && data.holdReason.size() <= 300))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChat(data, userId, chatId) {
+      return data.keys().hasAll([
+          'ownerId', 'id', 'title', 'pinned', 'updatedAtMs', 'msgs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'title', 'projectId', 'pinned', 'updatedAtMs', 'msgs', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.id is string && data.id == chatId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && (!('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128))
+        && data.pinned is bool
+        && (data.updatedAtMs is int || data.updatedAtMs is float)
+        && data.msgs is list && data.msgs.size() <= 200
+        && (data.msgs.size() == 0 || data.msgs[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data, userId, projectId) {
+      return data.keys().hasAll([
+          'ownerId', 'id', 'name', 'description', 'instructions', 'files', 'updatedAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'name', 'description', 'instructions', 'files', 'updatedAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.id is string && data.id == projectId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.description is string && data.description.size() <= 300
+        && data.instructions is string && data.instructions.size() <= 4000
+        && data.files is list && data.files.size() <= 16
+        && (data.files.size() == 0 || data.files[0] is map)
+        && (data.updatedAtMs is int || data.updatedAtMs is float)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/private/{docId} {
+      allow get: if isVerifiedOwner(userId) && docId == 'profile';
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && docId == 'profile'
+        && isValidProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && docId == 'profile'
+        && isValidProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'nickname', 'email', 'photoUrl', 'instructions', 'brain',
+          'effort', 'tier', 'mode', 'web', 'learn', 'learned',
+          'curChatId', 'curProjectId',
+          'birthday', 'holdActive', 'holdStartedAtMs', 'holdUntilMs', 'holdReason',
+          'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && docId == 'profile';
+    }
+
+    match /users/{userId}/chats/{chatId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(chatId);
+      allow list: if isSignedIn()
+        && request.auth.uid == userId
+        && hasVerifiedIdentity()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(chatId)
+        && isValidChat(incoming(), userId, chatId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(chatId)
+        && isValidChat(incoming(), userId, chatId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'projectId', 'pinned', 'updatedAtMs', 'msgs', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(chatId);
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(projectId);
+      allow list: if isSignedIn()
+        && request.auth.uid == userId
+        && hasVerifiedIdentity()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(projectId)
+        && isValidProject(incoming(), userId, projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(projectId)
+        && isValidProject(incoming(), userId, projectId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'instructions', 'files', 'updatedAtMs', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(projectId);
+    }
+  }
+}

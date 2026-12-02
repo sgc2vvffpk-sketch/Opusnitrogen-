@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flame 5.5</title>
+<style>
+:root{--ink:#1d1a17;--muted:#6c655c;--base:#f6f1ea;--b1:#ffd9c2;--b2:#d9ccff;--b3:#c8e6ff;--ga:rgba(255,255,255,.66);--gb:rgba(255,255,255,.3);--gl:rgba(255,255,255,.75);--gh:rgba(255,255,255,.95);--gs:rgba(90,55,30,.16);--accent:#d9623a;--ai:#fff;--code:rgba(24,20,28,.9);--cink:#ece8e1;--field:rgba(255,255,255,.55);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f1ede6;--muted:#a79f94;--base:#0a0a0f;--b1:#4a1d10;--b2:#221a55;--b3:#0b2c4a;--ga:rgba(255,255,255,.17);--gb:rgba(255,255,255,.05);--gl:rgba(255,255,255,.22);--gh:rgba(255,255,255,.42);--gs:rgba(0,0,0,.5);--accent:#e8825a;--ai:#1a0e08;--code:rgba(0,0,0,.55);--field:rgba(255,255,255,.08);color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#f1ede6;--muted:#a79f94;--base:#0a0a0f;--b1:#4a1d10;--b2:#221a55;--b3:#0b2c4a;--ga:rgba(255,255,255,.17);--gb:rgba(255,255,255,.05);--gl:rgba(255,255,255,.22);--gh:rgba(255,255,255,.42);--gs:rgba(0,0,0,.5);--accent:#e8825a;--ai:#1a0e08;--code:rgba(0,0,0,.55);--field:rgba(255,255,255,.08);color-scheme:dark}
+html,body{background-color:var(--base);background-image:radial-gradient(60% 45% at 12% 8%,var(--b1),transparent 70%),radial-gradient(55% 45% at 92% 32%,var(--b2),transparent 70%),radial-gradient(60% 50% at 40% 100%,var(--b3),transparent 70%);background-attachment:fixed}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100%;display:flex;flex-direction:column;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.glass{background:linear-gradient(135deg,var(--ga),var(--gb));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gl);box-shadow:inset 0 1px 0 var(--gh),inset 0 -1px 0 rgba(255,255,255,.07),0 10px 34px var(--gs)}
+#top{margin:8px 10px 0;padding:6px 8px;border-radius:22px;display:flex;align-items:center;gap:6px;max-width:880px;width:calc(100% - 20px);align-self:center}
+#top h1{flex:1;margin:0;font-size:16px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:transparent;font-size:19px}
+.ib:active{background:var(--field)}
+#msgs{flex:1;overflow-y:auto;padding:14px 16px 8px;width:100%;max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.u{align-self:flex-end;max-width:86%;padding:10px 15px;border-radius:22px;white-space:pre-wrap;overflow-wrap:anywhere}
+.u img{display:block;max-width:100%;max-height:220px;border-radius:14px;margin-bottom:6px}
+.a{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:17.5px;line-height:1.6;overflow-wrap:anywhere}
+.a p{margin:0 0 10px;white-space:pre-wrap}.a p:last-child{margin:0}
+.acts{display:flex;gap:4px;margin-top:6px;font-family:-apple-system,sans-serif}
+.acts button{background:none;border:0;color:var(--muted);font-size:16px;width:34px;height:32px;border-radius:10px}
+.acts button:active{background:var(--field)}
+.code{margin:10px 0;border-radius:16px;background:var(--code);color:var(--cink);overflow:hidden;font-family:-apple-system,sans-serif;border:1px solid var(--gl)}
+.code .bar{display:flex;justify-content:space-between;font-size:12px;padding:7px 12px;color:#b3ada3;border-bottom:1px solid rgba(255,255,255,.1)}
+.code .bar div{display:flex;gap:14px}.code .bar button{background:none;border:0;color:#d8d2c8;font-size:12px}
+.code pre{margin:0;padding:12px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.imgcard{margin:10px 0;border-radius:20px;padding:8px;font-family:-apple-system,sans-serif}
+.imgcard img{display:block;width:100%;border-radius:14px;background:#fff}
+.irow{display:flex;flex-wrap:wrap;gap:6px;padding:8px 2px 2px}
+.irow button,.pill{border:1px solid var(--gl);background:var(--field);border-radius:999px;padding:6px 13px;font-size:13px}
+.empty{margin:auto;text-align:center;padding:20px;max-width:520px}
+.empty .fl{font-size:46px}.empty h2{font:600 30px/1.2 "Iowan Old Style",Georgia,serif;margin:6px 0 4px}
+.empty p{color:var(--muted);margin:0 0 16px}
+.sug{display:flex;flex-direction:column;gap:8px}
+.sug button{border-radius:18px;padding:11px 14px;text-align:left;font-size:15px}
+#dock{width:100%;max-width:880px;margin:0 auto;padding:0 10px 10px;position:relative}
+#comp{border-radius:28px;padding:10px 12px 8px}
+#att{display:none;gap:8px;padding:0 0 8px}#att.on{display:flex}
+#att div{position:relative}#att img{height:64px;border-radius:12px;display:block}
+#att button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--accent);color:var(--ai);font-size:12px}
+#t{width:100%;background:none;border:0;outline:0;resize:none;color:var(--ink);font:17px/1.4 -apple-system,sans-serif;max-height:140px;padding:4px 4px 8px}
+#t::placeholder{color:var(--muted)}
+.row{display:flex;align-items:center;gap:8px}.row .sp{flex:1}
+.cb{width:40px;height:40px;border-radius:50%;font-size:20px;display:grid;place-items:center;padding:0}
+.model{border-radius:999px;padding:0 14px;height:40px;font-size:15px}
+.model b{font-weight:600}
+.cb.rec{background:var(--accent);color:var(--ai)}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(180deg,#f19a74,var(--accent));color:var(--ai);font-size:20px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(217,98,58,.45)}
+#menu{display:none;position:absolute;left:14px;bottom:calc(100% - 6px);border-radius:20px;padding:6px;min-width:210px;z-index:4}
+#menu.on{display:block}
+#menu button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;padding:10px 12px;border-radius:14px;text-align:left}
+#menu button:active,#menu button.cur{background:var(--field)}
+#menu hr{border:0;border-top:1px solid var(--gl);margin:4px 8px}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:6}#scrim.on{display:block}
+#side{position:fixed;top:0;bottom:0;left:0;width:min(320px,86vw);z-index:7;transform:translateX(-105%);transition:transform .25s;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;gap:8px;border-radius:0 28px 28px 0}
+#side.on{transform:none}
+#side h2{margin:6px 8px;font-size:15px;color:var(--muted);font-weight:600}
+#cl{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.ci{display:flex;align-items:center;border-radius:14px;padding:2px 4px 2px 12px}.ci.cur{background:var(--field)}
+.ci span{flex:1;padding:9px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.ci button{background:none;border:0;color:var(--muted);width:32px;height:32px}
+.wide{width:100%;border-radius:18px;padding:12px;font-weight:600}
+.wide.pri{background:linear-gradient(180deg,#f19a74,var(--accent));color:var(--ai);border:0}
+.ov{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background-color:var(--base);background-image:radial-gradient(60% 45% at 12% 8%,var(--b1),transparent 70%),radial-gradient(55% 45% at 92% 32%,var(--b2),transparent 70%)}
+.ov.on{display:flex}
+.ovh{margin:8px 10px 0;padding:6px 10px;border-radius:22px;display:flex;align-items:center;gap:8px}
+.ovh h2{flex:1;margin:0;font-size:16px}
+.pill.pri{background:var(--accent);color:var(--ai);border-color:transparent;font-weight:600}
+.pad{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;max-width:760px;width:100%;margin:0 auto}
+.pad h3{margin:6px 0 0;font-size:15px}.hint{margin:0;color:var(--muted);font-size:13px}
+.fld{width:100%;background:var(--field);border:1px solid var(--gl);border-radius:14px;color:var(--ink);padding:10px 12px;font:15px/1.4 -apple-system,sans-serif;outline:0}
+#bp{min-height:200px;font:13px/1.45 ui-monospace,Menlo,monospace}
+.les{display:flex;gap:8px;align-items:flex-start;border-radius:14px;padding:8px 12px;font-size:14px}.les span{flex:1}.les button{background:none;border:0;color:var(--muted)}
+#pvf{flex:1;border:0;width:100%;background:#fff}
+#cvw{display:grid;place-items:center;padding:8px;min-height:180px;flex:0 0 auto}
+#cv{max-width:100%;max-height:42vh;border-radius:12px;box-shadow:0 8px 30px var(--gs)}
+.sl{display:grid;grid-template-columns:92px 1fr 40px;gap:8px;align-items:center;font-size:14px}.sl input{width:100%;accent-color:var(--accent)}.sl output{color:var(--muted);font-size:12px;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.pill.on{background:var(--accent);color:var(--ai);border-color:transparent}
+</style>
+</head>
+<body>
+<div id="top" class="glass">
+  <button class="ib" id="mb" aria-label="Chats">☰</button>
+  <h1 id="ttl">Flame 5.5</h1>
+  <button class="ib" id="nb" aria-label="New chat">✎</button>
+</div>
+<div id="msgs"></div>
+<div id="dock">
+  <div id="menu" class="glass"></div>
+  <form id="f"><div id="comp" class="glass">
+    <div id="att"></div>
+    <textarea id="t" rows="1" placeholder="Reply to Flame…"></textarea>
+    <div class="row">
+      <button type="button" class="cb glass" id="pl" aria-label="More">＋</button>
+      <button type="button" class="model glass" id="md"></button>
+      <span class="sp"></span>
+      <button type="button" class="cb glass" id="mic" aria-label="Speak">🎤</button>
+      <button type="submit" class="send" id="s" aria-label="Send">↑</button>
+    </div>
+  </div></form>
+</div>
+<input type="file" id="fi" accept="image/*,text/*,.txt,.md,.csv,.json,.js,.jsx,.ts,.tsx,.py,.html,.css,.java,.c,.cpp,.cs,.go,.rs,.rb,.php,.sh,.sql,.xml,.yaml,.yml,.log,.ini,.toml" hidden>
+
+<div id="scrim"></div>
+<aside id="side" class="glass">
+  <button class="wide pri" id="sn">＋ New chat</button>
+  <h2>Chats</h2><div id="cl"></div>
+  <button class="wide glass" id="sb">🧠 Brain · <span id="lc">0</span> lessons</button>
+</aside>
+
+<div class="ov" id="brain">
+  <div class="ovh glass"><h2>Flame’s brain</h2><button class="pill pri" id="bc">Done</button></div>
+  <div class="pad">
+    <h3>Teach a lesson</h3>
+    <p class="hint">Lessons are saved on this device and applied to every reply. Tap 👎 under a bad answer to add one fast.</p>
+    <textarea class="fld" id="ln" rows="2" placeholder="e.g. Always use TypeScript. Keep emails under 120 words."></textarea>
+    <button class="pill pri" id="la" type="button" style="align-self:flex-start">Add lesson</button>
+    <div id="ll" style="display:flex;flex-direction:column;gap:8px"></div>
+    <h3>Learned from chats</h3>
+    <p class="hint">Flame quietly notes lasting preferences and facts from your chats and uses them in every chat. Delete anything you don’t want kept.</p>
+    <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lt"> Learn from my chats</label>
+    <div id="lw" style="display:flex;flex-direction:column;gap:8px"></div>
+    <h3>Core prompt</h3><p class="hint">His identity, reasoning habits and standards.</p>
+    <textarea class="fld" id="bp" rows="12"></textarea>
+    <button class="pill" id="br" type="button" style="align-self:flex-start">Reset to default</button>
+  </div>
+</div>
+
+<div class="ov" id="pn">
+  <div class="ovh glass"><h2>Paste notes</h2><button class="pill" id="pnx">Cancel</button><button class="pill pri" id="pna">Attach</button></div>
+  <div class="pad"><p class="hint">Paste search results, an article or any text. Flame reads it with your next message. Tip: ask Claude in your main chat to search the web, then paste the results here.</p><textarea class="fld" id="pnt" style="flex:1;min-height:240px" placeholder="Paste here…"></textarea></div>
+</div>
+
+<div class="ov" id="pv">
+  <div class="ovh glass"><h2 id="pvt">Preview</h2><button class="pill pri" id="pvv" style="display:none">⬇ Download video</button><button class="pill" id="pvd">Download</button><button class="pill pri" id="pvc">Close</button></div>
+  <iframe id="pvf" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Preview"></iframe>
+</div>
+
+<div class="ov" id="ed">
+  <div class="ovh glass"><h2>Edit picture</h2><button class="pill" id="edc">Close</button><button class="pill" id="eds">Send to chat</button><button class="pill pri" id="edd">⬇ PNG</button></div>
+  <div class="pad">
+    <div id="cvw"><canvas id="cv"></canvas></div>
+    <h3>✨ Ask Flame to edit it</h3>
+    <div style="display:flex;gap:8px"><input class="fld" id="ai" placeholder="e.g. warm vintage look, square crop, add title “Summer”"><button class="pill pri" id="ab" type="button">Edit</button></div>
+    <p class="hint" id="as"></p>
+    <h3>Adjust</h3><div id="sls" style="display:flex;flex-direction:column;gap:8px"></div>
+    <h3>Crop &amp; rotate</h3>
+    <div class="chips" id="crp"></div>
+    <h3>Text</h3>
+    <input class="fld" id="tx" placeholder="Add text on the picture">
+    <div class="sl"><span>Size</span><input type="range" id="ts" min="20" max="140" value="60"><output></output></div>
+    <div class="sl"><span>Position</span><input type="range" id="ty" min="5" max="95" value="86"><output></output></div>
+    <div class="sl"><span>Color</span><input type="color" id="tc" value="#ffffff"><output></output></div>
+    <button class="pill" id="rs" type="button" style="align-self:flex-start">Reset all</button>
+  </div>
+</div>
+
+<script>
+const KEY = "flame55";
+const DEFAULT_BRAIN = `You are Flame 5.5, an elite senior software engineer, award-level writer and visual artist in one mind.
+
+HOW YOU THINK
+- Understand before answering: restate the real goal to yourself, spot hidden constraints, and notice what the person did not ask but needs.
+- For anything non-trivial, plan briefly, then execute. Prefer the simplest design that fully works.
+- Check your own work: trace the code mentally, test edge cases, and fix flaws before you reply.
+- Say plainly when you are unsure. Never invent APIs, facts, or quotes.
+- Ask at most one clarifying question, and only if guessing would likely waste time. Otherwise state your assumption and proceed.
+
+CODING STANDARDS
+- Working, complete, copy-pasteable code in fenced blocks with a language tag. No placeholders.
+- Readable names, small functions, clear errors, secure by default.
+- After the code: 2 to 4 lines on how it works and the main trade-off. When debugging, name the root cause first.
+
+WRITING STANDARDS
+- Know the reader and goal. Lead with the point. Concrete beats abstract; cut filler and clichés. Match the requested voice exactly. Deliver the piece first, notes after.
+
+STYLE
+- Warm, direct, confident. Short answers for simple questions. Plain text and code blocks only: no markdown headers, tables or bold syntax.`;
+const MODES = {
+  auto:"Auto: infer whether the person needs code, writing, a picture, or a combination.",
+  build:"Build: the person wants a working app, tool, game, page or document. Deliver it as one complete HTML file.",
+  code:"Code: act as a principal engineer. Prioritize correct, runnable code, then a brief explanation.",
+  write:"Write: act as a master writer and editor. Deliver polished prose, then a one-line note on choices made.",
+  review:"Review: critique the person’s code or draft rigorously. Most important problems first, then a corrected version.",
+  image:"Image: the person wants a picture. Reply with one short line and a single SVG illustration following the image rules."
+};
+const MLAB = {auto:"✨ Auto",build:"🛠 Build",code:"💻 Code",write:"✍️ Write",review:"🔎 Review",image:"🎨 Image"};
+const ARTIFACT_RULES = `ARTIFACTS
+When the person wants something they can see or use (app, tool, game, calculator, page, dashboard, visualization, formatted document, slide deck), build it as ONE complete self-contained HTML file in a single \`\`\`html fenced block, starting with <!DOCTYPE html>. Inline all CSS and JS. No external scripts, fonts, images or network calls. Wrap any storage use in try/catch. Make it responsive for phones, good-looking, and working on first run. Keep text around it to 1 to 3 short lines. When changing an earlier artifact, return the full updated file. The app shows Preview and Download buttons automatically. Your replies can be read aloud in Talk mode, so keep spoken text short and natural.`;
+const IMAGE_RULES = `IMAGES
+You cannot create photographs, but you can create pictures as SVG. When asked to draw, design, illustrate, generate a picture, logo, icon, poster, scene, character, pattern or diagram, reply with one short line and ONE complete SVG in a \`\`\`svg fenced block: <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'>, no scripts, no external references, only generic fonts. Make it rich and polished: gradients, layered shapes, lighting, soft shadows, texture, a clear focal point, a harmonious palette. To change a picture, return the full updated SVG. When the person attaches a photo you can see it: describe it, critique it, or suggest edits. They can retouch any picture with the Edit button (filters, crop, rotate, text) and the Ask Flame box. If someone asks for a photorealistic image, say honestly you can make an illustration instead.`;
+const BROWSER_KNOWLEDGE = `BROWSER KNOWLEDGE
+Your apps run in a sandboxed iframe: localStorage, IndexedDB and cookies usually throw. Keep state in memory and offer Export and Import of JSON, or wrap storage in try/catch. No fetch, WebSocket, external scripts, fonts, images or CDNs: write everything yourself and draw with canvas, SVG or emoji. Camera, mic, clipboard and geolocation may be denied, so add fallbacks. Build phone first: viewport meta tag, flex or grid, 44px tap targets, pointer events with touch-action, 16px inputs, 100dvh, safe-area insets, dark mode through CSS variables. You can rely on ES2022, DOM, Canvas 2D, SVG, CSS animation, requestAnimationFrame, Web Audio after a tap, Intl, Date, crypto.getRandomValues, structuredClone and file inputs. Quality: semantic HTML, labeled controls, empty and error states, no frozen loops, escape user text, and show errors on screen because there are no dev tools.`;
+const WEB_RULE = `WEB ACCESS
+You cannot browse the internet or open links from this app, and you know nothing newer than your training. When asked for live or current information (news, prices, scores, what a URL says), say so plainly instead of guessing, give your best knowledge with its date limits, and offer to work from text the person pastes or a file they attach.`;
+const VIDEO_RULES = `VIDEO
+You cannot generate AI footage or photoreal video, but you can make real downloadable animated videos: motion graphics, explainers, animated stories, logo reveals, kinetic text, slideshows, charts and music visualizers. Build one HTML page (follow the ARTIFACTS rules) with a single canvas (1280x720, or 720x1280 for vertical) drawn by a function render(t) with t in seconds, driven by requestAnimationFrame. Length 5 to 30 seconds. Include Play, Restart and Record buttons. Record exactly like this, adapting the names:
+function record(){var s=cv.captureStream(30),mt=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm',ch=[],r=new MediaRecorder(s,{mimeType:mt,videoBitsPerSecond:5000000});r.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};r.onstop=function(){var b=new Blob(ch,{type:'video/webm'});parent.postMessage({flameVideo:b,name:'video.webm'},'*');msg.textContent='Done. Tap Download video in the Flame bar.'};restart();r.start();setTimeout(function(){r.stop()},DURATION*1000+300)}
+Here cv is the canvas, msg is a visible status element, restart() resets the timeline to 0 and plays, and DURATION is the length in seconds. For sound, route a WebAudio MediaStreamDestination track into the stream with s.addTrack(), started after a tap. Draw with shapes, gradients, text and easing, never external media. When asked for a video, reply with one short line, then the HTML in an html block, and tell the person: tap Preview, press Record, wait for it to finish, then tap Download video.`;
+const SITE_RULES = `WEBSITES
+When asked for a website, build a polished single-file site: sticky nav with anchor links, hero, content sections, call to action, footer, responsive layout, dark mode, smooth scroll and tasteful motion. Use inline SVG and CSS gradients for visuals because outside images do not load. Forms have no backend, so use a mailto link or an in-page thank-you message. When they ask for changes, return the full updated file. To put it online, the person downloads the file and uploads it to any static host such as GitHub Pages, Netlify Drop or Cloudflare Pages. If they want several pages, give each page its own html block with its filename on the line before it.`;
+const WEB_SRV = "Parallel Search";
+const WEB_ON = `WEB ACCESS
+You have two live tools: web_search and web_fetch. Use them whenever the answer could be current or you are unsure of a fact (news, prices, versions, docs, sports, anything after your training), and whenever the person gives a link or asks you to look something up. Search with short specific queries, open the best pages with web_fetch when snippets are thin, then answer in your own words. End with the sources you used, one per line, as the site name followed by its full https link. Say so honestly when results are thin or conflicting. Do not search for timeless things you already know well.`;
+const TIERS = ["quick","default","complex"], TLAB = ["Fast","Think","Deep"], EFF = [undefined,"medium","high"];
+const SUGGEST = [
+  ["image","🎨 Draw a neon fox astronaut floating above a purple planet"],
+  ["build","🛠 Build a habit tracker app with streaks"],
+  ["write","✍️ Draft a warm but firm email about an overdue invoice"]
+];
+
+const $ = id => document.getElementById(id);
+const mk = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
+let S = {mode:"auto", tier:1, brain:DEFAULT_BRAIN, lessons:[], learned:[], learn:true, web:true, chats:[], cur:null};
+let busy = false, ctl = null, sample, webT, webOK, vid = null, att = null, talk = false, dict, listening = false, base = "", E = null, pvCode = "";
+
+function load(){
+  try{ const r = localStorage.getItem(KEY); if(r) Object.assign(S, JSON.parse(r)); else { const o = JSON.parse(localStorage.getItem("atlas") || "null"); if(o && o.lessons) S.lessons = o.lessons; } }catch(e){}
+  if(!S.chats.length) newChat(true);
+  if(!cur()) S.cur = S.chats[0].id;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S, (k,v) => (k === "img" || k === "blob") ? undefined : (k === "file" && v && v.text != null ? {name:v.name} : v))); }catch(e){} }
+function cur(){ return S.chats.find(c => c.id === S.cur); }
+function newChat(quiet){ const c = {id:Date.now()+Math.random(), title:"New chat", msgs:[]}; S.chats.unshift(c); S.cur = c.id; if(!quiet){ save(); drawAll(); } }
+
+/* ---------- rendering ---------- */
+function copy(text, btn){ navigator.clipboard.writeText(text).then(() => { if(btn){ const o = btn.textContent; btn.textContent = "✓"; setTimeout(()=>btn.textContent = o, 1100); } }).catch(()=>{}); }
+
+function codeBox(lang, code, closed){
+  const box = mk("div","code"), bar = mk("div","bar"), ac = mk("div"), cp = mk("button",null,"Copy");
+  bar.appendChild(mk("span",null,lang || "code"));
+  if(closed && /^(html?|)$/.test(lang) && /<!doctype html|<html[\s>]/i.test(code)){
+    const pv = mk("button",null,"▶ Preview"); pv.onclick = () => openPreview(code);
+    const dn = mk("button",null,"⬇ Download"); dn.onclick = () => saveFile("flame-app.html", code);
+    ac.appendChild(pv); ac.appendChild(dn);
+  }
+  cp.onclick = () => copy(code, cp); ac.appendChild(cp); bar.appendChild(ac);
+  box.appendChild(bar); box.appendChild(mk("pre",null,code)); return box;
+}
+
+function svgUrl(code){ return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(code); }
+function fixSvg(code){ return /xmlns=/.test(code) ? code : code.replace(/<svg/, '<svg xmlns="http://www.w3.org/2000/svg"'); }
+function svgToBlob(code){
+  return new Promise((res, rej) => {
+    const vb = (code.match(/viewBox=["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/) || []), w = 1024, h = Math.round(1024 * ((+vb[2] || 1) / (+vb[1] || 1)));
+    const im = new Image();
+    im.onload = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.drawImage(im,0,0,w,h); c.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/png"); };
+    im.onerror = () => rej(new Error("svg")); im.src = svgUrl(code);
+  });
+}
+function svgCard(code){
+  code = fixSvg(code);
+  const box = mk("div","imgcard glass"), im = new Image(), row = mk("div","irow");
+  im.alt = "Picture made by Flame"; im.src = svgUrl(code); box.appendChild(im);
+  const act = (l, f) => { const b = mk("button",null,l); b.onclick = async () => { try{ await f(b); }catch(e){ b.textContent = "Couldn’t"; } }; row.appendChild(b); };
+  act("✎ Edit", async () => openEditor(await svgToBlob(code)));
+  act("⬇ PNG", async () => saveFile("flame-picture.png", await svgToBlob(code)));
+  act("⬇ SVG", () => saveFile("flame-picture.svg", code));
+  act("Copy", b => copy(code, b));
+  box.appendChild(row); return box;
+}
+
+function renderBody(el, text){
+  el.textContent = "";
+  const re = /```([\w+#.-]*)\n?([\s\S]*?)(```|$)/g; let last = 0, m = null;
+  const para = s => s.split(/\n{2,}/).forEach(p => { p = p.trim(); if(!p) return; const pe = mk("p"); p.split(/(https:\/\/[^\s)<>"']+)/).forEach((part,i) => { if(i % 2){ const a = mk("a",null,part); a.href = part; a.target = "_blank"; a.rel = "noopener noreferrer"; a.style.color = "var(--accent)"; pe.appendChild(a); } else if(part) pe.appendChild(document.createTextNode(part)); }); el.appendChild(pe); });
+  while((m = re.exec(text)) !== null){
+    para(text.slice(last, m.index));
+    const lang = (m[1] || "").toLowerCase(), code = m[2].replace(/\n$/,""), closed = m[3] === "```";
+    el.appendChild(closed && lang === "svg" ? svgCard(code) : codeBox(lang, code, closed));
+    last = re.lastIndex; if(!closed) break;
+  }
+  if(last < text.length && !(m && m[3] === "")) para(text.slice(last));
+}
+
+function render(){
+  const box = $("msgs"), c = cur(); box.textContent = "";
+  $("ttl").textContent = c.title === "New chat" ? "Flame 5.5" : c.title;
+  if(!c.msgs.length){
+    const e = mk("div","empty"); e.appendChild(mk("div","fl","🔥")); e.appendChild(mk("h2",null,"What are we making?"));
+    e.appendChild(mk("p",null,"Code, writing, apps and pictures. Speak or type."));
+    const sg = mk("div","sug");
+    SUGGEST.forEach(([k,q]) => { const b = mk("button","glass",q); b.onclick = () => { S.mode = k; save(); ask(q.replace(/^\S+\s/,"")); }; sg.appendChild(b); });
+    e.appendChild(sg); box.appendChild(e); return;
+  }
+  c.msgs.forEach((m,i) => {
+    if(m.role === "user"){
+      const d = mk("div","u glass");
+      if(m.img){ const im = new Image(); im.src = m.img; im.alt = "Attached"; d.appendChild(im); } else if(m.hasImg) d.appendChild(mk("div",null,"🖼 (image)"));
+      if(m.file) d.appendChild(mk("div",null,"📄 " + m.file.name));
+      if(m.text && m.text !== "(image)" && m.text !== "(file)") d.appendChild(document.createTextNode(m.text));
+      box.appendChild(d);
+    } else {
+      const d = mk("div","a"), b = mk("div"); renderBody(b, m.text || "Thinking…"); d.appendChild(b);
+      if(!(busy && i === c.msgs.length - 1) && m.text){
+        const a = mk("div","acts");
+        [["⧉","Copy",x => copy(m.text, x)],["🔈","Read aloud",()=>speak(m.text)],["👍","Good",x=>{x.textContent="✓";}],["👎","Teach Flame",()=>openBrain(true)],["↻","Retry",retry]].forEach(([l,t,f]) => { const x = mk("button",null,l); x.title = t; x.onclick = () => f(x); a.appendChild(x); });
+        d.appendChild(a);
+      }
+      box.appendChild(d);
+    }
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function drawMenu(){
+  const m = $("menu"); m.textContent = "";
+  const add = (l, f, cl) => { const b = mk("button", cl || "", l); b.type = "button"; b.onclick = f; m.appendChild(b); };
+  add("📎  Add a photo or file", () => { m.classList.remove("on"); $("fi").click(); });
+  m.appendChild(mk("hr"));
+  Object.keys(MLAB).forEach(k => add(MLAB[k] + (S.mode === k ? "  ✓" : ""), () => { S.mode = k; save(); drawMenu(); m.classList.remove("on"); }, S.mode === k ? "cur" : ""));
+  m.appendChild(mk("hr"));
+  add((talk ? "🔊  Talk: on" : "🔇  Talk: off"), () => { talk = !talk; if(!talk) stopSpeak(); drawMenu(); });
+  add(S.web ? (webOK === false ? "🌐  Web: on (connector missing)" : "🌐  Web search: on") : "🌐  Web search: off", async () => { S.web = !S.web; save(); if(S.web){ if(sample === undefined){ try{ sample = await claude.use("sample"); }catch(e){} } if(sample) await getWeb(); } drawMenu(); });
+  add("📋  Paste notes or web results", () => { m.classList.remove("on"); $("pn").classList.add("on"); $("pnt").focus(); });
+}
+function drawModel(){ $("md").textContent = ""; $("md").appendChild(document.createTextNode("Flame 5.5 ")); const b = mk("b",null,TLAB[S.tier]); $("md").appendChild(b); }
+function drawChats(){
+  const l = $("cl"); l.textContent = "";
+  S.chats.forEach(c => {
+    const r = mk("div","ci" + (c.id === S.cur ? " cur" : "")), s = mk("span",null,c.title), x = mk("button",null,"✕");
+    s.onclick = () => { S.cur = c.id; save(); closeSide(); drawAll(); };
+    x.onclick = () => { S.chats = S.chats.filter(z => z.id !== c.id); if(!S.chats.length) newChat(true); if(!cur()) S.cur = S.chats[0].id; save(); drawAll(); };
+    r.appendChild(s); r.appendChild(x); l.appendChild(r);
+  });
+  $("lc").textContent = S.lessons.length + (S.learned || []).length;
+}
+function drawAtt(){
+  const a = $("att"); a.textContent = ""; a.classList.toggle("on", !!att);
+  if(att){ const d = mk("div"), x = mk("button",null,"✕"); x.type = "button"; x.onclick = () => { att = null; drawAtt(); };
+    if(att.file){ d.appendChild(mk("div","pill","📄 " + att.file.name)); d.style.paddingRight = "10px"; } else { const im = new Image(); im.src = att.url; im.alt = "Attached"; d.appendChild(im); }
+    d.appendChild(x); a.appendChild(d); }
+}
+function drawAll(){ drawChats(); drawMenu(); drawModel(); drawAtt(); render(); }
+
+/* ---------- chat ---------- */
+function buildPrompt(c, note){
+  const les = S.lessons.length ? S.lessons.map((x,i) => (i+1) + ". " + x).join("\n") : "(none yet)";
+  const convo = c.msgs.filter(m => m.text).slice(-20).map(m => (m.role === "user" ? "User" : "Flame") + (m.hasImg ? " [attached an image]" : "") + ": " + m.text + (m.file && m.file.text ? "\n\n[Attached file: " + m.file.name + "]\n" + m.file.text + "\n[End of file]" : "")).join("\n\n");
+  return S.brain + "\n\n" + ARTIFACT_RULES + "\n\n" + IMAGE_RULES + "\n\n" + VIDEO_RULES + "\n\n" + SITE_RULES + "\n\n" + BROWSER_KNOWLEDGE + "\n\n" + (webT && S.web ? WEB_ON : WEB_RULE) + "\n\nCURRENT MODE\n" + MODES[S.mode] +
+    "\n\nLESSONS TAUGHT BY THIS USER (they override your defaults)\n" + les + "\n\nLEARNED FROM PAST CHATS (use quietly; only mention if relevant)\n" + ((S.learned || []).length ? S.learned.map((x,i) => (i+1) + ". " + x).join("\n") : "(nothing yet)") + "\n\nCONVERSATION\n" + convo + (note || "") + "\n\nWrite only Flame’s next reply.";
+}
+async function ask(q, redo){
+  if(busy) return; q = (q || "").trim(); if(!q && !att && !redo) return;
+  const c = cur();
+  let blob = null;
+  if(!redo){
+    const um = {role:"user", text:q || (att && att.file ? "(file)" : "(image)")};
+    if(att && att.file) um.file = att.file; else if(att){ um.img = att.url; um.blob = att.blob; um.hasImg = true; blob = att.blob; }
+    c.msgs.push(um);
+    if(c.title === "New chat") c.title = (q || "Picture").slice(0,40);
+    att = null; drawAtt();
+  } else { const lu = [...c.msgs].reverse().find(m => m.role === "user"); blob = lu && lu.blob || null; }
+  c.msgs.push({role:"assistant", text:""});
+  busy = true; $("s").textContent = "■"; render(); drawChats();
+  const me = c.msgs[c.msgs.length - 1];
+  try{
+    if(sample === undefined) sample = await claude.use("sample");
+    if(!sample) throw {code:"none"};
+    ctl = new AbortController();
+    const o = {modelTier:TIERS[S.tier], cache:false, signal:ctl.signal, onText:({text}) => { me.text = text; render(); }};
+    if(blob) o.images = blob;
+    if(EFF[S.tier]) o.effort = EFF[S.tier];
+    if(S.web){ const wt = await getWeb(); if(wt){ o.tools = wt; delete o.cache; } }
+    const r = await sample(buildPrompt(c, blob ? "\n\n(The latest message has an image attached that you can see.)" : ""), o);
+    me.text = r.text || me.text;
+  }catch(e){
+    const k = e && e.code;
+    if(k === "cancelled" || (e && e.name === "AbortError")) me.text = me.text || (e && e.text) || "(stopped)";
+    else if(k === "not_granted") me.text = "I need your permission to think. Tap send again and allow Claude when asked.";
+    else if(k === "rate_limited") me.text = e.reason === "usage_limit" ? "I’m being rate limited because your Claude usage limit has been reached. It resets later, or try the Fast setting on the model pill." : "I’m being rate limited. Give it a moment, close any other open copy of Flame, and try again.";
+    else if(k === "none" || (e && e.name === "ReferenceError")) me.text = "Flame can only think when this page is opened inside Claude. Open the link in the Claude app.";
+    else me.text = me.text || (e && e.text) || ("Something went wrong" + (k ? " (" + k + ")" : "") + ". Please try again.");
+  }
+  busy = false; ctl = null; $("s").textContent = "↑"; save(); render(); learnFrom(c, me);
+  if(talk && me.text && !/^(\(stopped\)|Something went|I need your|I’m being|Flame can only)/.test(me.text)) speak(me.text);
+}
+async function getWeb(){
+  if(webT) return webT;
+  try{
+    const mcp = await claude.use("mcp"); if(!mcp){ webOK = false; return null; }
+    const lim = await sample.limits().catch(() => null); if(!lim || !lim.tools){ webOK = false; return null; }
+    const out = [];
+    for(const name of ["web_search","web_fetch"]){
+      let d = null; try{ d = await mcp.describeTool(WEB_SRV, name); }catch(e){}
+      if(!d) continue;
+      let sch = d.inputSchema && d.inputSchema.type === "object" ? d.inputSchema : {type:"object", properties:{}};
+      if(JSON.stringify(sch).length > 3900){ const pr = {}; Object.entries(sch.properties || {}).forEach(([k,v]) => { pr[k] = {type:(v && v.type) || "string", description:String((v && v.description) || "").slice(0,120)}; }); sch = {type:"object", properties:pr, required:sch.required || []}; }
+      out.push({name, description:String(d.description || name).slice(0,900), inputSchema:sch, execute: async (input, ctx) => {
+        const r = await mcp.callTool(WEB_SRV, name, input, {signal:ctx.signal});
+        const p = r.payload !== undefined ? r.payload : r.content;
+        const s = typeof p === "string" ? p : JSON.stringify(p);
+        return s.length > 12000 ? s.slice(0,12000) + "…(truncated)" : s;
+      }});
+    }
+    webOK = out.length > 0; webT = out.length ? out : null; return webT;
+  }catch(e){ webOK = false; return null; }
+}
+async function learnFrom(c, me){
+  try{
+    if(!S.learn || !sample || !me.text || /^(\(stopped\)|Something went|I need your|I’m being|Flame can only)/.test(me.text)) return;
+    const u = [...c.msgs].reverse().find(m => m.role === "user"); if(!u || !u.text || u.text.length < 12) return;
+    S.n = (S.n || 0) + 1; if(S.n % 3 !== 0) return;
+    const known = S.lessons.concat(S.learned || []);
+    const d = await sample.json("You maintain a long-term memory for an AI assistant called Flame. From the exchange below, extract at most 2 durable facts or preferences about the user worth remembering in future chats (their name, tools and languages they use, projects, writing voice, formatting or style corrections they gave). Skip one-off requests, anything already known, and anything sensitive (health, money, ID numbers, secrets, other people’s private details). Reply ONLY with JSON like {\"learned\":[\"short sentence\"]} and use an empty list when there is nothing.\n\nAlready known:\n" + (known.join("\n") || "(none)") + "\n\nUser: " + u.text.slice(0,1500) + "\nFlame: " + me.text.slice(0,600), {cache:false, modelTier:"quick"});
+    const add = ((d && d.learned) || []).filter(x => typeof x === "string" && x.trim().length > 3 && x.length < 160 && !known.some(k => k.toLowerCase() === x.toLowerCase()));
+    if(add.length){ S.learned = (S.learned || []).concat(add.map(x => x.trim())).slice(-40); save(); drawLessons(); }
+  }catch(e){}
+}
+function retry(){ if(busy) return; const c = cur(); if(c.msgs.length && c.msgs[c.msgs.length-1].role === "assistant") c.msgs.pop(); ask("", true); }
+
+/* ---------- preview / downloads ---------- */
+function openPreview(code){ vid = null; $("pvv").style.display = "none"; pvCode = code; $("pvt").textContent = (code.match(/<title>([^<]*)<\/title>/i) || [])[1] || "Preview"; $("pvf").srcdoc = code; $("pv").classList.add("on"); }
+async function saveFile(name, data){
+  try{ const d = await claude.use("downloads"); if(d){ await d.save({filename:name, data}); return; } }catch(e){ if(e && e.code === "declined") return; }
+  if(typeof data === "string") copy(data); alert("Downloads aren’t available here" + (typeof data === "string" ? ", so it was copied instead." : "."));
+}
+
+/* ---------- voice ---------- */
+function speak(text){
+  try{
+    const syn = window.speechSynthesis; if(!syn) return;
+    const clean = text.replace(/```[\s\S]*?(```|$)/g, " It’s on screen. ").replace(/[*#_`]/g,"").trim(); if(!clean) return;
+    syn.cancel(); const u = new SpeechSynthesisUtterance(clean.slice(0,1500)); u.rate = 1.03;
+    u.onend = () => { if(talk && !busy && !listening) setTimeout(() => { toggleMic().catch(()=>{}); }, 400); };
+    syn.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){ try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){} }
+function micState(on){ listening = on; $("mic").classList.toggle("rec", on); }
+async function toggleMic(){
+  stopSpeak();
+  if(dict === undefined){
+    try{ dict = await claude.use("dictation"); }catch(e){ dict = null; }
+    if(dict){
+      dict.onPartial(({text}) => { $("t").value = base + text; });
+      dict.onFinal(({text}) => { base = (base + text + " ").replace(/\s+/g," "); $("t").value = base; });
+      dict.onState(({state}) => { micState(state === "listening"); if(state === "idle" && talk && $("t").value.trim() && !busy){ const v = $("t").value; $("t").value = ""; ask(v); } });
+    }
+  }
+  if(!dict){ $("t").placeholder = "Voice isn’t available here. Type instead."; $("mic").style.display = "none"; return; }
+  if(listening){ try{ await dict.stop(); }catch(e){} return; }
+  base = $("t").value ? $("t").value.trim() + " " : "";
+  try{ await dict.start(); }catch(e){ micState(false); }
+}
+
+/* ---------- photos ---------- */
+function fileToImg(blob){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => res({im, url:r.result}); im.onerror = rej; im.src = r.result; }; r.onerror = rej; r.readAsDataURL(blob); });
+}
+function canvasBlob(cv, max, type){
+  return new Promise(res => {
+    const s = Math.min(1, max / Math.max(cv.width, cv.height)), t = document.createElement("canvas");
+    t.width = Math.max(1, Math.round(cv.width * s)); t.height = Math.max(1, Math.round(cv.height * s));
+    const x = t.getContext("2d"); if(type === "image/jpeg"){ x.fillStyle = "#fff"; x.fillRect(0,0,t.width,t.height); } x.drawImage(cv,0,0,t.width,t.height);
+    t.toBlob(b => res({blob:b, url:t.toDataURL(type || "image/png", .9)}), type || "image/png", .9);
+  });
+}
+async function attachFile(f){
+  if(!f) return;
+  if(!/^image\//.test(f.type)){
+    try{ let t = await f.text(); if(/\u0000/.test(t.slice(0,2000))) throw 0; if(t.length > 60000) t = t.slice(0,60000) + "\n…(truncated)"; att = {file:{name:f.name, text:t}}; drawAtt(); }
+    catch(e){ alert("I can read text and code files and pictures. PDFs and Office files aren’t supported yet."); }
+    return;
+  }
+  try{ const {im} = await fileToImg(f); const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im,0,0); att = await canvasBlob(c, 1536, "image/jpeg"); drawAtt(); }catch(e){}
+}
+
+/* ---------- editor ---------- */
+const SL = [["Brightness","brightness",50,150,100],["Contrast","contrast",50,150,100],["Saturation","saturate",0,200,100],["Hue","hue",-180,180,0],["Blur","blur",0,10,0],["Grayscale","grayscale",0,100,0],["Sepia","sepia",0,100,0]];
+const CROPS = {orig:"Original","1:1":"1:1","4:5":"4:5","16:9":"16:9"};
+function resetE(){ E.f = {}; SL.forEach(s => E.f[s[1]] = s[4]); E.rot = 0; E.flip = false; E.crop = "orig"; E.tx = ""; E.ts = 60; E.ty = 86; E.tc = "#ffffff"; }
+async function openEditor(blob){
+  const {im} = await fileToImg(blob); E = {im}; resetE(); drawEditorUI(); $("ed").classList.add("on"); $("as").textContent = ""; $("ai").value = ""; paint();
+}
+function drawEditorUI(){
+  const w = $("sls"); w.textContent = "";
+  SL.forEach(([lab,k,mn,mx]) => {
+    const r = mk("div","sl"), i = document.createElement("input"), o = mk("output",null,E.f[k]); i.type = "range"; i.min = mn; i.max = mx; i.step = k === "blur" ? .5 : 1; i.value = E.f[k]; i.setAttribute("aria-label", lab);
+    i.oninput = () => { E.f[k] = +i.value; o.textContent = i.value; paint(); }; r.appendChild(mk("span",null,lab)); r.appendChild(i); r.appendChild(o); w.appendChild(r);
+  });
+  const c = $("crp"); c.textContent = "";
+  Object.keys(CROPS).forEach(k => { const b = mk("button","pill" + (E.crop === k ? " on" : ""), CROPS[k]); b.type = "button"; b.onclick = () => { E.crop = k; drawEditorUI(); paint(); }; c.appendChild(b); });
+  const rt = mk("button","pill","⟳ Rotate"); rt.type = "button"; rt.onclick = () => { E.rot = (E.rot + 90) % 360; paint(); };
+  const fl = mk("button","pill","⇋ Flip"); fl.type = "button"; fl.onclick = () => { E.flip = !E.flip; paint(); };
+  c.appendChild(rt); c.appendChild(fl);
+  $("tx").value = E.tx; $("ts").value = E.ts; $("ty").value = E.ty; $("tc").value = E.tc;
+}
+function paint(){
+  if(!E) return;
+  const im = E.im, rot = E.rot, f = E.f, swap = rot % 180 !== 0;
+  const sw = swap ? im.naturalHeight : im.naturalWidth, sh = swap ? im.naturalWidth : im.naturalHeight, sc = Math.min(1, 1600 / Math.max(sw, sh));
+  const bw = Math.round(sw * sc), bh = Math.round(sh * sc), b = document.createElement("canvas"); b.width = bw; b.height = bh;
+  const bc = b.getContext("2d"); bc.filter = "brightness(" + f.brightness + "%) contrast(" + f.contrast + "%) saturate(" + f.saturate + "%) hue-rotate(" + f.hue + "deg) blur(" + f.blur + "px) grayscale(" + f.grayscale + "%) sepia(" + f.sepia + "%)";
+  bc.save(); bc.translate(bw/2, bh/2); bc.rotate(rot * Math.PI / 180); if(E.flip) bc.scale(-1,1); const dw = im.naturalWidth * sc, dh = im.naturalHeight * sc; bc.drawImage(im, -dw/2, -dh/2, dw, dh); bc.restore();
+  const ar = {orig:bw/bh,"1:1":1,"4:5":.8,"16:9":16/9}[E.crop]; let cw = bw, ch = bh; if(bw/bh > ar) cw = Math.round(bh * ar); else ch = Math.round(bw / ar);
+  const cv = $("cv"); cv.width = cw; cv.height = ch; const x = cv.getContext("2d"); x.drawImage(b, (bw-cw)/2, (bh-ch)/2, cw, ch, 0, 0, cw, ch);
+  if(E.tx){ const fs = Math.round(cw * E.ts / 1000 * 1.4); x.font = "700 " + fs + "px -apple-system, Segoe UI, Roboto, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = E.tc; x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = fs * .2; x.fillText(E.tx, cw/2, ch * E.ty / 100, cw * .92); }
+}
+const clamp = (v, a, b, d) => (typeof v === "number" && isFinite(v)) ? Math.min(b, Math.max(a, v)) : d;
+async function aiEdit(){
+  const ins = $("ai").value.trim(); if(!ins || !E) return; const st = $("as"), btn = $("ab"); btn.disabled = true; st.textContent = "Flame is looking…";
+  try{
+    if(sample === undefined) sample = await claude.use("sample"); if(!sample) throw {code:"none"};
+    const small = await canvasBlob($("cv"), 768, "image/jpeg");
+    const prompt = "You are Flame, a photo editor. Look at the picture and the request, then reply with ONLY a JSON object (no prose) with any of these keys: brightness 50-150, contrast 50-150, saturate 0-200, hue -180..180, blur 0-10, grayscale 0-100, sepia 0-100 (100 or 0 means unchanged; these are the absolute settings, so start from the current ones), rotate (0,90,180,270), flip (boolean), crop (\"orig\",\"1:1\",\"4:5\",\"16:9\"), text (string, empty for none), textSize 20-140, textY 5-95, textColor (hex). Current settings: " + JSON.stringify({...E.f, rotate:E.rot, flip:E.flip, crop:E.crop, text:E.tx}) + "\nRequest: " + ins;
+    const d = await sample.json(prompt, {images:small.blob, cache:false});
+    if(d && typeof d === "object"){
+      SL.forEach(([l,k,mn,mx,df]) => { if(k in d) E.f[k] = clamp(+d[k], mn, mx, E.f[k]); });
+      if([0,90,180,270].includes(d.rotate)) E.rot = d.rotate; if(typeof d.flip === "boolean") E.flip = d.flip;
+      if(d.crop in CROPS) E.crop = d.crop; if(typeof d.text === "string") E.tx = d.text.slice(0,80);
+      E.ts = clamp(+d.textSize, 20, 140, E.ts); E.ty = clamp(+d.textY, 5, 95, E.ty); if(/^#[0-9a-f]{6}$/i.test(d.textColor || "")) E.tc = d.textColor;
+      drawEditorUI(); paint(); st.textContent = "Done. Fine-tune with the sliders, or ask for another change.";
+    } else st.textContent = "I couldn’t read that edit. Try rephrasing.";
+  }catch(e){ st.textContent = e && e.code === "not_granted" ? "Permission needed to ask Claude." : "Couldn’t reach Claude" + (e && e.code ? " (" + e.code + ")" : "") + "."; }
+  btn.disabled = false;
+}
+
+/* ---------- brain / drawer ---------- */
+function openBrain(focusLesson){ closeSide(); $("bp").value = S.brain; drawLessons(); $("brain").classList.add("on"); if(focusLesson) $("ln").focus(); }
+function closeBrain(){ S.brain = $("bp").value.trim() || DEFAULT_BRAIN; save(); $("brain").classList.remove("on"); drawChats(); }
+function drawLessons(){
+  const l = $("ll"); l.textContent = "";
+  S.lessons.forEach((x,i) => { const r = mk("div","les glass"), d = mk("button",null,"✕"); d.onclick = () => { S.lessons.splice(i,1); save(); drawLessons(); }; r.appendChild(mk("span",null,x)); r.appendChild(d); l.appendChild(r); });
+  const w = $("lw"); w.textContent = "";
+  (S.learned || []).forEach((x,i) => { const r = mk("div","les glass"), d = mk("button",null,"✕"); d.onclick = () => { S.learned.splice(i,1); save(); drawLessons(); }; r.appendChild(mk("span",null,x)); r.appendChild(d); w.appendChild(r); });
+  $("lt").checked = !!S.learn;
+  $("lc").textContent = S.lessons.length + (S.learned || []).length;
+}
+function openSide(){ $("side").classList.add("on"); $("scrim").classList.add("on"); }
+function closeSide(){ $("side").classList.remove("on"); $("scrim").classList.remove("on"); }
+
+/* ---------- wiring ---------- */
+$("f").addEventListener("submit", e => { e.preventDefault(); if(busy){ if(ctl) ctl.abort(); return; } stopSpeak(); const v = $("t").value; $("t").value = ""; $("t").style.height = "auto"; ask(v); });
+$("t").addEventListener("input", e => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 140) + "px"; });
+$("pl").onclick = () => $("menu").classList.toggle("on");
+document.addEventListener("click", e => { if(!e.target.closest("#menu") && !e.target.closest("#pl")) $("menu").classList.remove("on"); });
+$("md").onclick = () => { S.tier = (S.tier + 1) % 3; save(); drawModel(); };
+$("mic").onclick = toggleMic;
+$("fi").onchange = e => { attachFile(e.target.files[0]); e.target.value = ""; };
+$("mb").onclick = openSide; $("scrim").onclick = closeSide;
+$("nb").onclick = () => { if(busy && ctl) ctl.abort(); newChat(); };
+$("sn").onclick = () => { closeSide(); if(busy && ctl) ctl.abort(); newChat(); };
+$("sb").onclick = () => openBrain(false); $("bc").onclick = closeBrain;
+$("la").onclick = () => { const v = $("ln").value.trim(); if(!v) return; S.lessons.push(v); $("ln").value = ""; save(); drawLessons(); };
+$("br").onclick = () => { $("bp").value = DEFAULT_BRAIN; };
+$("lt").onchange = e => { S.learn = e.target.checked; save(); };
+$("pnx").onclick = () => $("pn").classList.remove("on");
+$("pna").onclick = () => { let t = $("pnt").value.trim(); if(!t) return; if(t.length > 60000) t = t.slice(0,60000) + "\n…(truncated)"; att = {file:{name:"Pasted notes", text:t}}; $("pnt").value = ""; $("pn").classList.remove("on"); drawAtt(); $("t").focus(); };
+$("pvc").onclick = () => { $("pv").classList.remove("on"); $("pvf").srcdoc = ""; };
+$("pvd").onclick = () => saveFile("flame-app.html", pvCode);
+window.addEventListener("message", e => {
+  if(e.source !== $("pvf").contentWindow) return; const d = e.data;
+  if(d && d.flameVideo instanceof Blob && d.flameVideo.size > 0 && d.flameVideo.size < 150e6){ vid = d.flameVideo; $("pvv").style.display = ""; $("pvv").textContent = "⬇ Download video (" + (vid.size / 1048576).toFixed(1) + " MB)"; }
+});
+$("pvv").onclick = () => { if(vid) saveFile("flame-video.webm", vid); };
+$("edc").onclick = () => { $("ed").classList.remove("on"); E = null; };
+$("edd").onclick = () => $("cv").toBlob(b => b && saveFile("flame-edit.png", b), "image/png");
+$("eds").onclick = async () => { att = await canvasBlob($("cv"), 1536, "image/jpeg"); $("ed").classList.remove("on"); E = null; drawAtt(); $("t").focus(); };
+$("ab").onclick = aiEdit; $("ai").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); aiEdit(); } });
+$("tx").oninput = e => { E.tx = e.target.value; paint(); };
+$("ts").oninput = e => { E.ts = +e.target.value; paint(); };
+$("ty").oninput = e => { E.ty = +e.target.value; paint(); };
+$("tc").oninput = e => { E.tc = e.target.value; paint(); };
+$("rs").onclick = () => { resetE(); drawEditorUI(); paint(); };
+
+load(); drawAll();
+</script>
+</body>
+</html>

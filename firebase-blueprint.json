@@ -1,0 +1,95 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile & Preferences",
+      "description": "Authenticated user's private profile, nickname, custom instructions, and workspace defaults.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "nickname": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "email": { "type": "string", "maxLength": 180 },
+        "photoUrl": { "type": "string", "maxLength": 250000 },
+        "instructions": { "type": "string", "maxLength": 4000 },
+        "brain": { "type": "string", "maxLength": 8000 },
+        "effort": { "type": "string", "enum": ["low", "medium", "high", "max"] },
+        "tier": { "type": "number" },
+        "mode": { "type": "string", "enum": ["auto", "build", "code", "write", "review", "image", "video"] },
+        "web": { "type": "boolean" },
+        "learn": { "type": "boolean" },
+        "learned": { "type": "array" },
+        "curChatId": { "type": "string", "maxLength": 128 },
+        "curProjectId": { "type": "string", "maxLength": 128 },
+        "birthday": { "type": "string", "maxLength": 20, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "holdActive": { "type": "boolean" },
+        "holdStartedAtMs": { "type": "number" },
+        "holdUntilMs": { "type": "number" },
+        "holdReason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "fullName",
+        "nickname",
+        "email",
+        "effort",
+        "tier",
+        "mode",
+        "web",
+        "learn",
+        "learned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatSessionDoc": {
+      "title": "Chat Session",
+      "description": "Persistent user conversation thread with messages, code outputs, and project link.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "pinned": { "type": "boolean" },
+        "updatedAtMs": { "type": "number" },
+        "msgs": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "title", "pinned", "updatedAtMs", "msgs", "createdAt", "updatedAt"]
+    },
+    "ProjectWorkspaceDoc": {
+      "title": "Project Workspace",
+      "description": "Persistent project folder with instructions and reference knowledge files.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 300 },
+        "instructions": { "type": "string", "maxLength": 4000 },
+        "files": { "type": "array" },
+        "updatedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "name", "description", "instructions", "files", "updatedAtMs", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Isolated private PII user profile, nickname, instructions, and defaults (docId == 'profile')."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": { "$ref": "ChatSessionDoc" },
+      "description": "Owner-isolated persisted conversations across logout/login and devices."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "ProjectWorkspaceDoc" },
+      "description": "Owner-isolated persistent project contexts and knowledge files."
+    }
+  }
+}
